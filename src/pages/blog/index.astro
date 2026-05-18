@@ -1,0 +1,73 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BlogCard from "../../components/BlogCard.astro";
+import { getCollection } from "astro:content";
+
+const allPosts = await getCollection("blog", ({ data }) => !data.draft);
+const posts = allPosts.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+// Category filter from query param
+const category = Astro.url.searchParams.get("category");
+const filteredPosts = category
+  ? posts.filter((p) => p.data.category === category)
+  : posts;
+
+const categories = [...new Set(posts.map((p) => p.data.category))];
+---
+
+<BaseLayout
+  title="BLOG 文章 — KE Studio"
+  description="KE Studio 分享的前後端開發技術文章、程式心得"
+>
+  <div class="max-w-6xl mx-auto px-4 py-10">
+    <h1 class="text-2xl font-bold mb-2" style="color: #1a2e4a;">BLOG 文章</h1>
+    <p class="text-sm text-gray-500 mb-8">分享開發技術與程式心得</p>
+
+    <!-- Category Filter -->
+    <div class="flex flex-wrap gap-2 mb-8">
+      <a
+        href="/blog"
+        class={`px-3 py-1 text-xs rounded-full border transition-colors ${
+          !category
+            ? "text-white border-transparent"
+            : "text-gray-600 border-gray-300 hover:border-gray-400"
+        }`}
+        style={!category ? "background-color: #1a2e4a;" : ""}
+      >
+        全部
+      </a>
+      {categories.map((cat) => (
+        <a
+          href={`/blog?category=${cat}`}
+          class={`px-3 py-1 text-xs rounded-full border transition-colors ${
+            category === cat
+              ? "text-white border-transparent"
+              : "text-gray-600 border-gray-300 hover:border-gray-400"
+          }`}
+          style={category === cat ? "background-color: #1a2e4a;" : ""}
+        >
+          {cat}
+        </a>
+      ))}
+    </div>
+
+    {filteredPosts.length === 0 ? (
+      <p class="text-gray-400 text-sm">暫無文章</p>
+    ) : (
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {filteredPosts.map((post) => (
+          <BlogCard
+            title={post.data.title}
+            description={post.data.description}
+            slug={post.id}
+            heroImage={post.data.heroImage}
+            pubDate={post.data.pubDate}
+            category={post.data.category}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

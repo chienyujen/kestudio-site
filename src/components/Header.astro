@@ -1,0 +1,116 @@
+---
+const navLinks = [
+  { label: "程式心得", href: "/blog" },
+  { label: "BLOG 文章", href: "/blog", hasDropdown: true },
+  { label: "聯繫我們", href: "/contact" },
+  { label: "隱私權政策", href: "/privacy" },
+];
+
+const blogCategories = [
+  { label: "程式設計", href: "/blog?category=程式設計" },
+  { label: "前端開發", href: "/blog?category=前端開發" },
+  { label: "網站開發", href: "/blog?category=網站開發" },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-50 bg-white shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 flex items-center justify-between h-20">
+    <!-- Logo -->
+    <a href="/" class="flex-shrink-0">
+      <div class="w-16 h-16 rounded-full border-2 flex items-center justify-center"
+           style="border-color: #1a2e4a; color: #1a2e4a;">
+        <div class="text-center leading-none">
+          <div class="text-xs font-bold tracking-widest">KE</div>
+          <div class="text-[8px] tracking-widest">STUDIO</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex items-center gap-8">
+      {navLinks.map((link) =>
+        link.hasDropdown ? (
+          <div class="relative group">
+            <a
+              href={link.href}
+              class={`text-sm font-medium transition-colors hover:text-red-600 flex items-center gap-1 ${
+                currentPath.startsWith("/blog")
+                  ? "text-red-600"
+                  : "text-gray-700"
+              }`}
+            >
+              {link.label}
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </a>
+            <!-- Dropdown -->
+            <div class="absolute top-full left-0 mt-1 w-36 bg-white shadow-lg rounded border border-gray-100
+                        opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+              {blogCategories.map((cat) => (
+                <a
+                  href={cat.href}
+                  class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-red-600 transition-colors"
+                >
+                  {cat.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <a
+            href={link.href}
+            class={`text-sm font-medium transition-colors hover:text-red-600 ${
+              currentPath === link.href ? "text-red-600" : "text-gray-700"
+            }`}
+          >
+            {link.label}
+          </a>
+        )
+      )}
+    </nav>
+
+    <!-- Right: Search + Mobile Menu -->
+    <div class="flex items-center gap-3">
+      <!-- Search Icon -->
+      <a href="/blog" aria-label="搜尋" class="text-gray-600 hover:text-red-600 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+        </svg>
+      </a>
+
+      <!-- Mobile Hamburger -->
+      <button id="mobile-menu-btn" class="md:hidden text-gray-700" aria-label="開啟選單">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="hidden md:hidden border-t border-gray-100 bg-white">
+    <nav class="flex flex-col px-4 py-3 gap-1">
+      {navLinks.map((link) => (
+        <a
+          href={link.href}
+          class="py-2 text-sm font-medium text-gray-700 hover:text-red-600 transition-colors border-b border-gray-50"
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById("mobile-menu-btn");
+  const menu = document.getElementById("mobile-menu");
+  btn?.addEventListener("click", () => {
+    menu?.classList.toggle("hidden");
+  });
+</script>

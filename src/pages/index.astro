@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSection from "../components/HeroSection.astro";
+import BlogCard from "../components/BlogCard.astro";
+import { getCollection } from "astro:content";
+
+const allPosts = await getCollection("blog", ({ data }) => !data.draft);
+const latestPosts = allPosts
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+---
+
+<BaseLayout
+  title="KE Studio — 網站架設，程式外包"
+  description="KE Studio 提供網站架設、程式外包服務，同時分享前後端開發技術文章。"
+>
+  <HeroSection />
+
+  <!-- Latest Posts Section -->
+  <section class="max-w-6xl mx-auto px-4 py-12">
+    <h2 class="text-xl font-bold mb-8" style="color: #1a2e4a;">最新文章</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {latestPosts.map((post) => (
+        <BlogCard
+          title={post.data.title}
+          description={post.data.description}
+          slug={post.id}
+          heroImage={post.data.heroImage}
+          pubDate={post.data.pubDate}
+          category={post.data.category}
+        />
+      ))}
+    </div>
+    <div class="text-center mt-10">
+      <a
+        href="/blog"
+        class="inline-block px-6 py-2 border text-sm font-medium rounded transition-colors hover:text-white"
+        style="border-color: #1a2e4a; color: #1a2e4a;"
+        onmouseover="this.style.backgroundColor='#1a2e4a'"
+        onmouseout="this.style.backgroundColor='transparent'"
+      >
+        查看所有文章
+      </a>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="bg-gray-50 py-14">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+      <h2 class="text-2xl font-bold mb-4" style="color: #1a2e4a;">我們提供的服務</h2>
+      <p class="text-gray-500 text-sm mb-10">專業的開發服務，讓您的想法成真</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[
+          {
+            icon: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+            title: "網站架設",
+            desc: "提供響應式網站設計與開發，使用現代化框架快速交付高品質網站。",
+          },
+          {
+            icon: "M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4",
+            title: "程式外包",
+            desc: "接受各類程式開發需求，包含前後端、API 整合、資料庫設計等。",
+          },
+          {
+            icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+            title: "技術文章",
+            desc: "定期分享前後端開發技術與實戰經驗，幫助開發者提升技能。",
+          },
+        ].map((item) => (
+          <div class="bg-white rounded-lg p-6 shadow-sm border border-gray-100">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4"
+                 style="background-color: #e8eef5;">
+              <svg class="w-6 h-6" fill="none" stroke="#1a2e4a" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={item.icon} />
+              </svg>
+            </div>
+            <h3 class="font-bold mb-2 text-sm" style="color: #1a2e4a;">{item.title}</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
