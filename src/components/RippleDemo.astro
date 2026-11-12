@@ -1,0 +1,119 @@
+<div class="overflow-hidden rounded-lg border border-[#234653] bg-[#102b37] text-white">
+  <div class="relative isolate">
+    <div data-ripple-fallback class="ripple-surface" aria-hidden="true"></div>
+    <button
+      type="button"
+      data-ripple
+      class="ripple-surface relative block w-full cursor-crosshair overflow-hidden text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+      aria-label="在水面上產生水波紋"
+      hidden
+    >
+      <canvas class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+      <span class="absolute bottom-4 left-5 rounded-sm bg-[#102b37] px-3 py-2 text-sm text-white">點一下水面，試試水波紋</span>
+    </button>
+    <h2 class="pointer-events-none absolute top-5 left-5 rounded-sm bg-[#102b37] px-3 py-2 text-xl font-bold">水波紋實驗</h2>
+  </div>
+  <a href="/blog/pixijs-shockwave/" class="inline-flex min-h-11 items-center px-5 text-sm font-bold text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2">
+    閱讀 PixiJS 水波紋文章 <span class="ml-2" aria-hidden="true">↗</span>
+  </a>
+</div>
+
+<style>
+  .ripple-surface {
+    aspect-ratio: 16 / 10;
+    min-height: 15rem;
+    background: repeating-radial-gradient(ellipse at 60% 40%, transparent 0 15px, #bce0dd45 16px 17px),
+      linear-gradient(135deg, #112f40, #397c80 55%, #163b4d);
+  }
+
+  .ripple-surface[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const surface = document.querySelector<HTMLButtonElement>("[data-ripple]");
+  const canvas = surface?.querySelector("canvas");
+  const context = canvas?.getContext("2d");
+
+  if (surface && canvas && context) {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let centerX = 0;
+    let centerY = 0;
+    const duration = 1100;
+
+    const draw = (progress = 1) => {
+      const background = context.createLinearGradient(0, 0, width, height);
+      background.addColorStop(0, "#102c3e");
+      background.addColorStop(0.55, "#397c80");
+      background.addColorStop(1, "#17394c");
+      context.fillStyle = background;
+      context.fillRect(0, 0, width, height);
+
+      const radius = progress * Math.hypot(width, height);
+      const strength = (1 - progress) * 16;
+
+      for (let row = -60; row <= height + 60; row += 9) {
+        context.beginPath();
+
+        for (let x = -8; x <= width + 8; x += 4) {
+          const fraction = x / width;
+          const y = row + 24 * Math.sin(fraction * 7 + row / 70)
+            + 14 * Math.cos(fraction * 10 - row / 90);
+          const distance = Math.hypot(x - centerX, y - centerY);
+          const wave = (distance - radius) / 21;
+          const displacement = Math.sin(wave * 2.6) * Math.exp(-wave * wave / 3) * strength;
+          context.lineTo(x, y + displacement);
+        }
+
+        context.strokeStyle = row % 5 === 0 ? "#e0f7ed88" : "#c3e9e55c";
+        context.lineWidth = 1;
+        context.stroke();
+      }
+    };
+
+    surface.hidden = false;
+    const fallback = surface.parentElement?.querySelector<HTMLElement>("[data-ripple-fallback]");
+    if (fallback) fallback.hidden = true;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      width = surface.clientWidth;
+      height = surface.clientHeight;
+      const scale = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      if (width && height) draw();
+    }).observe(surface);
+
+    surface.addEventListener("click", (event) => {
+      if (!width || !height) return;
+
+      const bounds = surface.getBoundingClientRect();
+      centerX = event.detail ? event.clientX - bounds.left : width / 2;
+      centerY = event.detail ? event.clientY - bounds.top : height / 2;
+      cancelAnimationFrame(frame);
+
+      if (motion.matches) {
+        draw(0.13);
+        return;
+      }
+
+      const start = performance.now();
+      const animate = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        draw(progress);
+        if (progress < 1) frame = requestAnimationFrame(animate);
+      };
+      frame = requestAnimationFrame(animate);
+    });
+
+    motion.addEventListener("change", () => {
+      cancelAnimationFrame(frame);
+      if (width && height) draw();
+    });
+  }
+</script>

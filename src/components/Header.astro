@@ -2,7 +2,6 @@
 const navLinks = [
   { label: "程式心得", href: "/blog" },
   { label: "BLOG 文章", href: "/blog", hasDropdown: true },
-  { label: "聯繫我們", href: "/contact" },
   { label: "隱私權政策", href: "/privacy" },
 ];
 
@@ -75,7 +74,7 @@ const currentPath = Astro.url.pathname;
     <!-- Right: Search + Mobile Menu -->
     <div class="flex items-center gap-3">
       <!-- Search Icon -->
-      <a href="/blog" aria-label="搜尋" class="text-gray-600 hover:text-red-600 transition-colors">
+      <a href="/blog" aria-label="搜尋" class="md:hidden text-gray-600 hover:text-red-600 transition-colors">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />

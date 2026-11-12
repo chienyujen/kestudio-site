@@ -4,7 +4,7 @@ description: "Astro 是一個以內容為優先的靜態網站框架，本文帶
 pubDate: "2024-07-01"
 author: "老安"
 category: "網站開發"
-heroImage: "/images/astro-guide.jpg"
+heroImage: "/images/tint_page_keyboard.jpg"
 ---
 
 ## 為什麼選擇 Astro？

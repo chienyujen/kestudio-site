@@ -1,40 +1,31 @@
----
-interface Props {
-  title?: string;
-  subtitle?: string;
-  ctaText?: string;
-  ctaHref?: string;
-  bgImage?: string;
-}
+<section class="bg-[#f8f6ef]">
+  <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-16">
+    <div>
+      <h1 class="home-title text-[clamp(2.25rem,4.65vw,3.75rem)] font-bold leading-[1.16] tracking-tight text-[#1a2e4a]">
+        我一路做過的事
+      </h1>
+      <p class="mt-5 text-base leading-relaxed text-slate-700 sm:text-lg">
+        從業甘苦談、小工具、讀書文章
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-4 text-sm">
+        <a href="#featured-tool" class="inline-flex min-h-11 items-center rounded-sm bg-[var(--color-primary)] px-5 font-bold text-white transition-colors hover:bg-[#2e4866] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a2e4a]">
+          小工具
+        </a>
+        <span aria-hidden="true" class="text-slate-500">／</span>
+        <a href="/blog" class="inline-flex min-h-11 items-center text-slate-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4">
+          閱讀文章
+        </a>
+      </div>
+    </div>
 
-const {
-  title = "網站架設, 程式外包",
-  subtitle = "",
-  ctaText = "立即諮詢",
-  ctaHref = "/contact",
-  bgImage = "/images/hero-bg.jpg",
-} = Astro.props;
----
-
-<section
-  class="relative w-full min-h-[420px] flex items-center justify-center overflow-hidden"
-  style={`background-image: url('${bgImage}'); background-size: cover; background-position: center;`}
->
-  <!-- Dark overlay -->
-  <div class="absolute inset-0 bg-black/50"></div>
-
-  <!-- Content -->
-  <div class="relative z-10 text-center text-white px-4 py-16">
-    {subtitle && (
-      <p class="text-base md:text-lg text-gray-200 mb-4">{subtitle}</p>
-    )}
-    <h1 class="text-3xl md:text-5xl font-bold mb-8 drop-shadow-lg">{title}</h1>
-    <a
-      href={ctaHref}
-      class="inline-block px-8 py-3 text-sm font-semibold text-white rounded transition-opacity hover:opacity-90"
-      style="background-color: #1a2e4a;"
-    >
-      {ctaText}
-    </a>
+    <section id="featured-tool" aria-label="精選小工具" tabindex="-1" class="min-w-0 scroll-mt-24">
+      <slot />
+    </section>
   </div>
 </section>
+
+<style>
+  .home-title {
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  }
+</style>

@@ -1,4 +1,4 @@
----
+ ---
 description: "Use when working on KE Studio website — Astro components, blog posts, pages, layouts, styling, or content collections. Covers project conventions, Tailwind patterns, and blog schema."
 applyTo: "src/**"
 ---
