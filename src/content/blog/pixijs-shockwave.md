@@ -17,7 +17,7 @@ heroImageAlt: "ShockwaveFilter"
 把下面的 `index.html` 存到一個空資料夾，在該資料夾執行：
 
 ```bash
-npm install pixi.js@8.9.2 pixi-filters@6.1.5
+npm install --prefix . --no-save pixi.js@8.9.2 pixi-filters@6.1.5
 python -m http.server 5173 --bind 127.0.0.1
 ```
 
