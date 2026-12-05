@@ -1,6 +1,6 @@
 ---
-title: "Laravel 發生 Cors 兩步驟馬上排除"
-description: "用 Laravel 開發前後端分離架構時，發生 Cors 的問題該怎麼辦，兩步驟馬上排除問題。"
+title: "Laravel 11 CORS 怎麼設定？從指定來源到驗證預檢請求"
+description: "用 Laravel 11.57.2 重現無 Cookie 的跨來源 JSON POST，說明如何設定允許的來源、驗證 OPTIONS 預檢，並區分 Sanctum Cookie 的設定。"
 pubDate: "2024-05-30T08:45:05Z"
 author: "老安"
 category: "程式設計"
@@ -9,93 +9,109 @@ heroImage: "/images/wordpress/2023/10/christian-wiediger-WkfDrhxDMC8-unsplash.jp
 heroImageAlt: "鍵盤照片"
 ---
 
-<p>使用 Laravel 11.* 版本開發，不同網域的前後端時[例如：後端(api.demo.com)，前端(demo.com)]<br>碰到 CORS 可以用以下的步驟排除</p>
+Laravel 11 的跨來源 JSON API 可以先用 `php artisan config:publish cors` 產生設定檔，再把前端的完整來源填進 `allowed_origins`。本文以 **Laravel 11.57.2、PHP 8.4.28** 驗證，適用於前後端來源不同、前端用 JSON 送出 `POST` 且請求不帶 Cookie 的情境。這種情況下，`supports_credentials` 維持 `false`。
 
-<h2>Laravel 設定</h2>
+## 1. 設定允許的前端來源
 
-<p>使用 php artisan 指令，執行</p>
+在現有的 Laravel 11 專案根目錄執行以下指令。若已有 `config/cors.php`，直接編輯即可。
 
 ```bash
 php artisan config:publish cors
 ```
 
-<p>上面這段指令是在專案的 config 資料夾內新增一個 cors.php 檔案，cors.php 的內部設定說明在下方</p>
-
-<p>cors.php 設定方式如下</p>
+把 `config/cors.php` 改成以下內容。本機前端使用 `http://127.0.0.1:5173`，即使後端也在 `127.0.0.1`，連接埠不同就屬於跨來源。部署時請填入前端實際使用的通訊協定、主機名稱與連接埠。
 
 ```php
-'paths' => ['api/* (開放給外面呼叫的路由)', 'sanctum/csrf-cookie'],
+<?php
 
-'allowed_methods' => ['*'],
-
-'allowed_origins' => ['*'],
-
-'allowed_origins_patterns' => [],
-
-'allowed_headers' => ['*'],
-
-'exposed_headers' => [],
-
- 'max_age' => 0,
-
- 'supports_credentials' => true, // 原本是false 記得改成 true
+return [
+    'paths' => ['api/*'],
+    'allowed_methods' => ['POST'],
+    'allowed_origins' => ['http://127.0.0.1:5173'],
+    'allowed_origins_patterns' => [],
+    'allowed_headers' => ['Content-Type'],
+    'exposed_headers' => [],
+    'max_age' => 0,
+    'supports_credentials' => false,
+];
 ```
 
-<h2>前端設定</h2>
+`paths` 決定哪些路由套用這份設定，因此 `/api/ping` 會符合 `api/*`。`allowed_methods` 填實際請求要用的 `POST`，Laravel 的 CORS 中介層會處理符合條件的 `OPTIONS` 預檢。`max_age` 控制的是預檢結果的快取時間。
 
-<p>前端使用 axios 來進行 ajax 請求，CDN 引入可以用以下的方式</p>
+## 2. 用一條 JSON API 重現
+
+在 `routes/api.php` 新增測試路由。若既有檔案已匯入 `Route`，只需加入路由本身。
+
+```php
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::post('/ping', fn () => response()->json(['ok' => true]));
+```
+
+若專案還沒有載入 `routes/api.php`，在 `bootstrap/app.php` 現有的 `withRouting(...)` 引數中加入 `api: __DIR__.'/../routes/api.php'`。沿用預設的 `api` 前綴後，完整路徑為 `/api/ping`。清除設定快取並啟動後端。
+
+```bash
+php artisan config:clear
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+把下列內容存成 `cors-front/index.html`。在專案根目錄另開一個終端機，執行 `php -S 127.0.0.1:5173 -t cors-front`，再用瀏覽器開啟 `http://127.0.0.1:5173/`。
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+<!doctype html>
+<html lang="zh-TW">
+<head><meta charset="utf-8"><title>Laravel CORS 驗證</title></head>
+<body>
+  <button id="send" type="button">送出測試請求</button>
+  <pre id="result"></pre>
+  <script>
+    const result = document.querySelector("#result");
+
+    document.querySelector("#send").addEventListener("click", async () => {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/api/ping", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "omit",
+          body: JSON.stringify({}),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        result.textContent = JSON.stringify(await response.json());
+      } catch (error) {
+        result.textContent = `請求失敗（${error.message}）`;
+      }
+    });
+  </script>
+</body>
+</html>
 ```
 
-<p>或是參考 <a href="https://github.com/axios/axios?tab=readme-ov-file#cdn">axios github</a> 裡面有更詳細的介紹</p>
+## 3. 確認瀏覽器與預檢結果
 
-<p>前端檔案內可以如下設定</p>
+開啟瀏覽器開發者工具的「網路」面板，再按「送出測試請求」。這個跨來源請求帶有 `Content-Type: application/json`，瀏覽器會先送 `OPTIONS` 預檢。這次實測預檢回傳 **HTTP 204**，接著 `POST` 回傳 **HTTP 200**，前端顯示 `{"ok":true}`。
 
-```javascript
- const api = axios.create({baseURL:"http://api.demo.com"});
- api.defaults.withCredentials = true;
- api.defaults.withXSRFToken = true;
+也可以在另一個終端機單獨檢查預檢回應。使用 Windows PowerShell 時，同一行的 `curl` 請改成 `curl.exe`。
+
+```bash
+curl -i -X OPTIONS http://127.0.0.1:8000/api/ping -H "Origin: http://127.0.0.1:5173" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type"
 ```
 
-<p><strong>這樣去進行 api.post 就可以通過囉</strong></p>
-<hr>
+檢查回應是否包含下列資訊。HTTP 標頭名稱不區分大小寫。
 
-<h2>cors.php 內部說明</h2>
+- `Access-Control-Allow-Origin: http://127.0.0.1:5173`
+- `Access-Control-Allow-Methods` 包含 `POST`
+- `Access-Control-Allow-Headers` 包含 `content-type`
 
-<p>我們用一間超市來說明這些參數的用途</p>
+判斷預檢是否通過時，要比對回應標頭與請求來源。把指令的 `Origin` 改為未列入設定的 `http://127.0.0.1:5174`，實測仍回傳 `204`，但 `Access-Control-Allow-Origin` 仍是設定中的 `http://127.0.0.1:5173`。兩者不符，瀏覽器就會停止，不會送出後續的 `POST`。檢查時請核對瀏覽器實際送出的來源，尤其是 `localhost` 和 `127.0.0.1` 的差別。
 
-<h4>path</h4>
+## 如果用 Sanctum Cookie 登入
 
-<p>這像是超市的入口，決定哪些入口可以讓人進來。<br>本文上面範例說明：<br>‘paths’ =&gt; [”api/’, ‘sanctum/csrf-cookie’] 意思是只有 api/ 跟 sanctum/csrf-cookie 這個特定的路由會使用這些 CORS 設定，你有注意到 api/* 嗎，這代表著開放 api/ 以下的路由也都會使用cors的設定喔，例如 /api/members 也能夠吃到這個檔案的設定呢 。</p>
+Sanctum 的 SPA 驗證使用工作階段 Cookie。這種情況應指定實際前端來源，將 `supports_credentials` 設為 `true`，並依官方文件設定有狀態的前端網域、工作階段 Cookie 及 CSRF 流程。帶 Cookie 的請求必須收到對應的 `Access-Control-Allow-Origin`，瀏覽器不接受 `*`。本文重現的是無 Cookie 的 API，Sanctum 登入請依各專案設定驗證。
 
-<h4>allowed_methods</h4>
+## 參考資料
 
-<p>這像是超市裡允許客人做的事情，比如買東西、詢問價格等等。<br>本文上面範例說明：<br>‘allowed_methods’ =&gt; [‘*’] 表示允許所有的 HTTP 方法（GET, POST, PUT, DELETE 等等……）。如果你只想允許特定的方法，可以改成 [‘GET’, ‘POST’] 等等…..。</p>
-
-<h4>allowed_origins</h4>
-
-<p>這像是超市允許進入的客人類型，比如只允許會員進入。<br>本文上面範例說明：<br>‘allowed_origins’ =&gt; [‘*’] 表示允許所有的來源（即所有的網站）訪問。如果你只想允許特定的網站，這裡可以改成像 [‘http://demo.com’]。</p>
-
-<h4>allowed_origins_patterns</h4>
-
-<p>這像是允許某些特定模式的客人進入，比如只允許穿紅色衣服的客人。<br>本文上面範例說明：<br>這是用來匹配特定模式的來源。比如你可以設定 ‘allowed_origins_patterns’ =&gt; [‘https://*.demo.com’] 來允許所有 demo.com 的子域名。</p>
-
-<h4>allowed_headers</h4>
-
-<p>這像是允許客人帶進超市的物品，比如袋子、手機等等。<br>本文上面範例說明：<br>‘allowed_headers’ =&gt; [‘*’] 表示允許所有的 HTTP 標頭。<br>如果你只想允許特定的標頭，可以改成 [‘Content-Type’, ‘X-Requested-With’] 等等。</p>
-
-<h4>exposed_headers</h4>
-
-<p>這像是超市會告訴客人哪些資訊，比如特價商品信息。<br>本文上面範例說明：<br>這裡設定哪些 HTTP 標頭可以被客戶端訪問。如果有特定的標頭要暴露，可以在這裡設定。<br>‘exposed_headers’ =&gt; [‘expose_header’]</p>
-
-<h4>max_age</h4>
-
-<p>這像是超市允許客人在裡面逗留的時間。<br>本文上面範例說明：<br>‘max_age’ =&gt; 0 表示每次請求都需要進行 CORS 驗證。如果設置一個時間（秒為單位），在這個時間內的請求將不會重新驗證。</p>
-
-<h4>supports_credentials</h4>
-
-<p>這像是超市允許客人使用會員卡或其他憑證進入。<br>本文上面範例說明：<br>‘supports_credentials’ =&gt; true 表示允許請求攜帶憑證（如 cookies）。如果不需要憑證，可以設置為 false。</p>
-
-<p>被 CORS 困住的朋友快來試試看吧！</p>
+- [Laravel 11 路由與 CORS 設定](https://laravel.com/php/docs/11.x/routing#cors)
+- [Laravel 11 Sanctum 的 CORS 與 Cookie 設定](https://laravel.com/php/docs/11.x/sanctum#cors-and-cookies)
+- [MDN 跨來源資源共享與預檢請求](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
