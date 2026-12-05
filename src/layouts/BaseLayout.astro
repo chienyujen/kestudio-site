@@ -15,8 +15,7 @@ const {
   ogImage,
 } = Astro.props;
 
-const site = Astro.site ?? "https://kestudio.tw";
-const canonicalURL = new URL(Astro.url.pathname, site);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang="zh-TW">
@@ -27,7 +26,7 @@ const canonicalURL = new URL(Astro.url.pathname, site);
     <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {ogImage && <meta property="og:image" content={new URL(ogImage, site)} />}
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site)} />}
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

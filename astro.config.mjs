@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://kestudio.com.tw",
   integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()],
