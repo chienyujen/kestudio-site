@@ -5,7 +5,7 @@ import { getCollection } from "astro:content";
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const categories = [...new Set(posts.map(({ data }) => data.category))];
+const categories = [...new Set(posts.flatMap(({ data }) => [data.category, ...data.additionalCategories]))];
 ---
 <BaseLayout title="文章 — KE Studio" description="老安的閱讀心得、程式開發與 AI 使用筆記。">
   <section class="wrap page-section">
@@ -23,7 +23,7 @@ const categories = [...new Set(posts.map(({ data }) => data.category))];
         </nav>
         <ul class="post-list" role="list">
           {posts.map(({ id, data }) => (
-            <li data-post-category={data.category}>
+            <li data-post-categories={JSON.stringify([data.category, ...data.additionalCategories])}>
               <BlogCard title={data.title} description={data.description} slug={id} pubDate={data.pubDate} category={data.category} />
             </li>
           ))}
@@ -42,8 +42,9 @@ const categories = [...new Set(posts.map(({ data }) => data.category))];
     if (requested && selected) {
       links.forEach((link) => link.removeAttribute("aria-current"));
       selected.setAttribute("aria-current", "page");
-      document.querySelectorAll<HTMLElement>("[data-post-category]").forEach((post) => {
-        post.hidden = post.dataset.postCategory !== requested;
+      document.querySelectorAll<HTMLElement>("[data-post-categories]").forEach((post) => {
+        const categories: string[] = JSON.parse(post.dataset.postCategories ?? "[]");
+        post.hidden = !categories.includes(requested);
       });
     }
     filters.hidden = false;

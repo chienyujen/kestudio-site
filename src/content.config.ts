@@ -9,7 +9,11 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     author: z.string().default("老安"),
     category: z.string().default("程式設計"),
+    additionalCategories: z.array(z.string()).default([]),
     heroImage: z.string().optional(),
+    heroImageAlt: z.string().optional(),
+    heroImageInContent: z.boolean().default(false),
+    sourceUrl: z.url().optional(),
     draft: z.boolean().default(false),
   }),
 });

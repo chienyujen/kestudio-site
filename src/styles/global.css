@@ -106,6 +106,7 @@
 .prose h3 { font-size: 1.25rem; }
 .prose :is(p, ul, ol, pre, table, blockquote) { margin-block-end: 1.1rem; }
 .prose a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
+.prose img { display: block; max-width: 100%; height: auto; }
 .prose ul { list-style: disc; padding-inline-start: 1.35em; }
 .prose ol { list-style: decimal; padding-inline-start: 1.35em; }
 .prose pre { max-width: 100%; padding: 1rem; overflow: auto; font-size: .87rem; }

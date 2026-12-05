@@ -1,66 +1,48 @@
 ---
 title: "pixi.js 水波與漣漪的濾鏡設定"
-description: "用 PixiJS 的 ShockwaveFilter 做出從點擊位置向外擴散的漣漪。"
-pubDate: "2024-06-10"
+description: "使用 PixiJS 的 ShockwaveFilter 設定水波效果，包含安裝方式與濾鏡參數。"
+pubDate: "2024-04-10T13:47:20Z"
 author: "老安"
-category: "前端開發"
+category: "程式設計"
+sourceUrl: "https://kestudio.com.tw/pixi-js-shockwavefilter/"
+additionalCategories: ["pixi.js"]
+heroImage: "/images/wordpress/2024/04/pixi-js-ShockwaveFilter.jpg"
+heroImageAlt: "ShockwaveFilter"
 ---
 
-## 套件安裝
+<h2>套件</h2>
 
 ```bash
+// npm 安裝 pixi-filters
 npm install pixi-filters
 ```
 
-## 基本寫法
-
-引入 pixi.js 與 pixi-filters 後，可以這樣使用 ShockwaveFilter：
+<h2>寫法</h2>
 
 ```javascript
-import * as PIXI from 'pixi.js';
-import { ShockwaveFilter } from 'pixi-filters';
+import {ShockwaveFilter} from 'pixi-filters';
+import {Sprite, Assets, Container, DisplacementFilter} from 'pixi.js';
 
-const app = new PIXI.Application({
-  width: 800,
-  height: 600,
-  backgroundColor: 0x1099bb,
-});
-document.body.appendChild(app.view);
+// pixi.js v8.x addressMode set repeat 的用法
+// 引入素材
+const texture1 = await Assets.load("圖片路徑");
+// texture 設定
+texture1.source.addressMode  = 'repeat';
+const sprite = new Sprite(texture1);
+const displacementFilter = new DisplacementFilter(sprite);
 
-// 建立 ShockwaveFilter
-const shockwaveFilter = new ShockwaveFilter([400, 300], {
-  amplitude: 30,
-  wavelength: 160,
-  brightness: 1,
-  radius: 200,
-});
-
-// 套用至 stage
-app.stage.filters = [shockwaveFilter];
-
-// 動畫更新
-app.ticker.add((delta) => {
-  shockwaveFilter.time += 0.01 * delta;
-});
+const shockwaveFilter = new ShockwaveFilter(
+    {
+      center: {
+        x: Math.random() * app.screen.width,   // 隨機 x 點
+        y: Math.random() * app.screen.height,  // 隨機 y 點
+      },
+      radius: 160,   // 漣漪半徑
+      wavelength: 65,// 漣漪波長
+      amplitude: 100,// 漣漪震幅
+      speed: 300,    // 漣漪速度
+      time:1,        // 漣漪出現時間
+      brightness:5,
+    },
+  );
 ```
-
-## 參數說明
-
-| 參數 | 說明 |
-|------|------|
-| `amplitude` | 波紋的振幅大小 |
-| `wavelength` | 波長，影響波紋間距 |
-| `brightness` | 亮度調整 |
-| `radius` | 波紋擴散半徑，設 `-1` 為無限擴散 |
-
-## 進階：點擊產生水波
-
-```javascript
-app.view.addEventListener('click', (event) => {
-  const pos = [event.clientX, event.clientY];
-  shockwaveFilter.center = pos;
-  shockwaveFilter.time = 0;
-});
-```
-
-這樣就能做出點哪裡、水波從哪裡發散的效果！

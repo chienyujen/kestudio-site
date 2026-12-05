@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const { author, category, description, heroImage, pubDate, title } = post.data;
+const { additionalCategories, author, category, description, heroImage, heroImageAlt, heroImageInContent, pubDate, title } = post.data;
 const formattedDate = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", timeZone: "Asia/Taipei" }).format(pubDate);
 ---
 <BaseLayout title={`${title} — KE Studio`} description={description} ogImage={heroImage}>
@@ -17,14 +17,16 @@ const formattedDate = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", ti
     <a class="text-link back-link" href="/blog/"><span aria-hidden="true">←</span> 所有文章</a>
     <header class="article-heading">
       <div class="entry-meta">
-        <a href={`/blog/?category=${encodeURIComponent(category)}`}>{category}</a>
+        {[category, ...additionalCategories].map((label) => (
+          <a href={`/blog/?category=${encodeURIComponent(label)}`}>{label}</a>
+        ))}
         <time datetime={pubDate.toISOString()}>{formattedDate}</time>
         <span>{author}</span>
       </div>
       <h1>{title}</h1>
       <p>{description}</p>
     </header>
-    {heroImage && <img class="article-image" src={heroImage} alt="" decoding="async" />}
+    {heroImage && !heroImageInContent && <img class="article-image" src={heroImage} alt={heroImageAlt ?? ""} decoding="async" />}
     <div class="prose"><Content /></div>
   </article>
 </BaseLayout>
