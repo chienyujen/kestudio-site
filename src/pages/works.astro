@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RippleArt from "../components/RippleArt.astro";
+import { getEntry } from "astro:content";
+
+const experiment = await getEntry("blog", "pixijs-shockwave");
+---
+<BaseLayout title="作品 — KE Studio" description="老安的小作品與開發實驗。">
+  <section class="wrap page-section">
+    <header class="page-intro">
+      <h1>作品</h1>
+      <p>把好奇的事動手做一遍。這裡收錄小作品與開發實驗。</p>
+    </header>
+    {experiment && !experiment.data.draft && (
+      <article class="work-detail">
+        <RippleArt />
+        <div>
+          <p class="entry-meta">前端實驗</p>
+          <h2>用 PixiJS 做出水波</h2>
+          <p>用 ShockwaveFilter 做出漣漪，並讓波紋從點擊的位置向外擴散。實作筆記收錄濾鏡的設定、參數和程式碼範例。</p>
+          <a href={`/blog/${experiment.id}/`} class="text-link">閱讀實作筆記 <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    )}
+  </section>
+</BaseLayout>

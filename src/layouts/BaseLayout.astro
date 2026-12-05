@@ -10,12 +10,13 @@ interface Props {
 }
 
 const {
-  title = "KE Studio — 網站架設，程式外包",
-  description = "KE Studio 提供網站架設、程式外包服務，同時分享前後端開發技術文章。",
+  title = "老安的個人網站 — KE Studio",
+  description = "讀書心得、程式開發、AI 使用筆記與小作品。",
   ogImage,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://kestudio.tw");
+const site = Astro.site ?? "https://kestudio.tw";
+const canonicalURL = new URL(Astro.url.pathname, site);
 ---
 <!doctype html>
 <html lang="zh-TW">
@@ -23,17 +24,20 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://kestudio
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonicalURL} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, site)} />}
+    <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen flex flex-col bg-white text-gray-800">
+  <body>
+    <a class="skip-link" href="#main">跳到主要內容</a>
     <Header />
-    <main class="flex-1">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />

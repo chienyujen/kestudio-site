@@ -4,7 +4,6 @@ description: "用 Laravel 開發前後端分離架構時，發生 Cors 的問題
 pubDate: "2024-05-30"
 author: "老安"
 category: "程式設計"
-heroImage: "/images/keyboard.jpg"
 ---
 
 使用 Laravel 11.* 版本開發，不同網域的前後端時[例如：後端(api.demo.com)，前端(demo.com)]

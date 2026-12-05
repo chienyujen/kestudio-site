@@ -1,10 +1,9 @@
 ---
 title: "pixi.js 水波與漣漪的濾鏡設定"
-description: "套件 // npm 安裝 pixi-filters npm install pixi-filters 寫法 i..."
+description: "用 PixiJS 的 ShockwaveFilter 做出從點擊位置向外擴散的漣漪。"
 pubDate: "2024-06-10"
 author: "老安"
 category: "前端開發"
-heroImage: "/images/pixi-js.jpg"
 ---
 
 ## 套件安裝
